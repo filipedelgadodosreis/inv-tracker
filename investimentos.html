@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>Meus Investimentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --gold: #c9954a;
+    --gold-light: #e8b96a;
+    --gold-dim: rgba(201,149,74,0.15);
+    --text: #f0ece4;
+    --text-muted: #7a746a;
+    --text-dim: #4a4540;
+    --green: #4caf7d;
+    --red: #e05c5c;
+    --blue: #6b9fd4;
+    --r: 12px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    padding: 56px 20px 20px;
+    background: linear-gradient(180deg, #111 0%, var(--bg) 100%);
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .greeting { font-size: 13px; color: var(--text-muted); font-weight: 300; }
+  .header-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--text); letter-spacing: -0.3px;
+  }
+  .month-badge {
+    background: var(--gold-dim); border: 1px solid var(--gold);
+    color: var(--gold-light); font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border-radius: 20px; font-family: 'DM Mono', monospace;
+  }
+
+  /* ── TOTAL CARD ── */
+  .total-card {
+    margin: 16px;
+    background: linear-gradient(135deg, #1a1508 0%, #241c0a 50%, #1a1508 100%);
+    border: 1px solid var(--gold);
+    border-radius: var(--r);
+    padding: 24px;
+    position: relative; overflow: hidden;
+  }
+  .total-card::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(201,149,74,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .total-label { font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500; }
+  .total-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 700; color: var(--text);
+    margin: 6px 0 4px; letter-spacing: -1px;
+  }
+  .total-sub { font-size: 13px; color: var(--text-muted); }
+  .total-currencies {
+    display: flex; gap: 16px; margin-top: 16px;
+    padding-top: 16px; border-top: 1px solid rgba(201,149,74,0.2);
+  }
+  .currency-item { flex: 1; }
+  .currency-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .currency-value { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    padding: 20px 20px 10px;
+    font-size: 11px; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 2px; font-weight: 500;
+  }
+
+  /* ── FUND CARDS ── */
+  .funds-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  .fund-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .fund-card.active {
+    border-color: var(--gold);
+    background: var(--surface2);
+  }
+  .fund-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .fund-name { font-weight: 500; font-size: 15px; color: var(--text); }
+  .fund-tag {
+    font-size: 10px; font-weight: 500; padding: 3px 8px;
+    border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  .tag-brl { background: rgba(76,175,125,0.15); color: var(--green); }
+  .tag-usd { background: rgba(107,159,212,0.15); color: var(--blue); }
+  .tag-eur { background: rgba(201,149,74,0.15); color: var(--gold-light); }
+
+  .fund-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px; font-weight: 500; color: var(--text);
+    margin: 8px 0 4px;
+  }
+  .fund-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .fund-return-label { font-size: 11px; color: var(--text-dim); }
+  .fund-return {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px; font-weight: 500;
+  }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+
+  /* ── MINI SPARKLINE ── */
+  .sparkline { height: 36px; margin: 10px 0 0; }
+  .sparkline svg { width: 100%; height: 36px; }
+
+  /* ── HISTORY PANEL ── */
+  .history-panel {
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    padding: 14px 18px;
+    margin-top: 12px;
+    border-radius: 0 0 var(--r) var(--r);
+    display: none;
+  }
+  .fund-card.active .history-panel { display: block; }
+
+  .history-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .history-title { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; }
+  .add-month-btn {
+    background: var(--gold-dim); border: 1px solid var(--gold);
+    color: var(--gold-light); font-size: 11px; padding: 4px 10px;
+    border-radius: 6px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+  }
+
+  .month-rows { display: flex; flex-direction: column; gap: 1px; }
+  .month-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .month-row:last-child { border-bottom: none; }
+  .month-label { font-size: 12px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+  .month-vals { display: flex; gap: 16px; align-items: center; }
+  .month-value { font-size: 13px; color: var(--text); font-family: 'DM Mono', monospace; }
+  .month-pct { font-size: 12px; font-family: 'DM Mono', monospace; }
+
+  /* ── ADD FORM ── */
+  .add-form {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+    display: none;
+  }
+  .add-form.open { display: block; }
+  .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .form-input {
+    flex: 1; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); font-size: 13px; padding: 8px 10px;
+    font-family: 'DM Mono', monospace;
+    outline: none;
+  }
+  .form-input:focus { border-color: var(--gold); }
+  .form-input::placeholder { color: var(--text-dim); }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-cancel {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-muted); font-size: 12px; padding: 6px 14px;
+    border-radius: 6px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-save {
+    background: var(--gold); border: none;
+    color: #0d0d0d; font-size: 12px; font-weight: 600;
+    padding: 6px 14px; border-radius: 6px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(13,13,13,0.95); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex; padding: 10px 0 20px;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 4px; cursor: pointer; padding: 4px 0;
+  }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 10px; color: var(--text-dim); letter-spacing: 0.5px; }
+  .nav-item.active .nav-label { color: var(--gold); }
+  .nav-item.active .nav-icon { filter: none; }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── SUMMARY PAGE ── */
+  .chart-container {
+    margin: 0 16px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+  }
+  .chart-title { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+  .chart-subtitle { font-size: 11px; color: var(--text-dim); margin-bottom: 16px; }
+  .chart-area { height: 140px; position: relative; }
+  canvas { width: 100% !important; }
+
+  /* ── TOGGLE CHART ── */
+  .chart-toggle {
+    display: flex; gap: 6px; margin-bottom: 16px;
+  }
+  .toggle-btn {
+    flex: 1; padding: 6px; border-radius: 6px; font-size: 11px;
+    text-align: center; cursor: pointer; border: 1px solid var(--border);
+    color: var(--text-dim); background: transparent;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .toggle-btn.active {
+    background: var(--gold-dim); border-color: var(--gold); color: var(--gold-light);
+  }
+
+  /* ── PILL TAG MONTHS ── */
+  .month-tabs {
+    display: flex; gap: 6px; padding: 0 16px 16px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .month-tabs::-webkit-scrollbar { display: none; }
+  .month-tab {
+    flex-shrink: 0; padding: 5px 12px; border-radius: 20px;
+    font-size: 11px; font-family: 'DM Mono', monospace;
+    border: 1px solid var(--border); color: var(--text-dim);
+    cursor: pointer; background: transparent; transition: all 0.15s;
+  }
+  .month-tab.active {
+    background: var(--gold-dim); border-color: var(--gold); color: var(--gold-light);
+  }
+
+  /* ── EARNINGS SUMMARY ── */
+  .earnings-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; padding: 0 16px 16px;
+  }
+  .earn-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 14px;
+  }
+  .earn-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .earn-value { font-family: 'DM Mono', monospace; font-size: 16px; color: var(--text); margin-top: 4px; }
+  .earn-pct { font-size: 11px; margin-top: 2px; }
+
+  /* scrollable area fix for sticky header */
+  .scroll-area { overflow-y: auto; }
+
+  .divider { height: 1px; background: var(--border); margin: 8px 16px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="greeting">Olá, Filipe 👋</div>
+      <div class="header-name">Meus Investimentos</div>
+    </div>
+    <div class="month-badge" id="currentMonthBadge">Mai 2026</div>
+  </div>
+</div>
+
+<!-- PAGE: CARTEIRA -->
+<div class="page active" id="page-carteira">
+
+  <!-- Total Card -->
+  <div class="total-card">
+    <div class="total-label">Patrimônio Total</div>
+    <div class="total-value" id="totalBRL">R$ 969.689,80</div>
+    <div class="total-sub">Valor aproximado em Reais</div>
+    <div class="total-currencies">
+      <div class="currency-item">
+        <div class="currency-label">Dólar</div>
+        <div class="currency-value" id="totalUSD">$ 90.415,47</div>
+      </div>
+      <div class="currency-item">
+        <div class="currency-label">Euro</div>
+        <div class="currency-value" id="totalEUR">€ 33.349,87</div>
+      </div>
+      <div class="currency-item">
+        <div class="currency-label">Real</div>
+        <div class="currency-value" id="totalReal">R$ 301.912,84</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Fundos</div>
+
+  <div class="funds-list" id="fundsList"></div>
+
+</div>
+
+<!-- PAGE: RESUMO -->
+<div class="page" id="page-resumo">
+  <div class="section-title" style="padding-top:20px">Evolução Patrimonial</div>
+
+  <div class="chart-toggle" style="padding:0 16px 0">
+    <button class="toggle-btn active" onclick="switchChart('patrimonio', this)">Patrimônio</button>
+    <button class="toggle-btn" onclick="switchChart('rentabilidade', this)">Rentabilidade %</button>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title" id="chartMainTitle">Total — BRL</div>
+    <div class="chart-subtitle">Nov 2025 → Mai 2026</div>
+    <div class="chart-area">
+      <canvas id="mainChart"></canvas>
+    </div>
+  </div>
+
+  <div class="section-title">Rendimentos por Mês</div>
+
+  <div class="month-tabs" id="monthTabs"></div>
+
+  <div class="earnings-grid" id="earningsGrid"></div>
+</div>
+
+<!-- PAGE: REGISTRAR -->
+<div class="page" id="page-registrar">
+  <div style="padding:24px 20px 0">
+    <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:4px">Registrar Mês</div>
+    <div style="font-size:13px;color:var(--text-muted)">Adicione a rentabilidade mensal de cada fundo</div>
+  </div>
+
+  <div style="padding:16px">
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <select id="regMonth" class="form-input" style="flex:1">
+        <option value="2026-05">Mai 2026</option>
+        <option value="2026-04">Abr 2026</option>
+        <option value="2026-03">Mar 2026</option>
+        <option value="2026-02">Fev 2026</option>
+        <option value="2026-01">Jan 2026</option>
+        <option value="2025-12">Dez 2025</option>
+        <option value="2025-11">Nov 2025</option>
+        <option value="2025-10">Out 2025</option>
+      </select>
+    </div>
+    <div id="regFundsForm"></div>
+    <button class="btn-save" style="width:100%;padding:12px;font-size:14px;border-radius:8px;margin-top:8px" onclick="saveRegistration()">
+      Salvar Mês
+    </button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="goPage('carteira', this)">
+    <div class="nav-icon">◈</div>
+    <div class="nav-label">Carteira</div>
+  </div>
+  <div class="nav-item" onclick="goPage('resumo', this)">
+    <div class="nav-icon">◉</div>
+    <div class="nav-label">Resumo</div>
+  </div>
+  <div class="nav-item" onclick="goPage('registrar', this)">
+    <div class="nav-icon">⊕</div>
+    <div class="nav-label">Registrar</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const FUNDS = [
+  { id: 'emergencia',   name: 'Fundo de Emergência', currency: 'BRL', tag: 'tag-brl', symbol: 'R$' },
+  { id: 'tbond_brazil', name: 'T-Bond Brazil',        currency: 'BRL', tag: 'tag-brl', symbol: 'R$' },
+  { id: 'tbond_usa',    name: 'T-Bond USA',            currency: 'USD', tag: 'tag-usd', symbol: '$' },
+  { id: 'eurobond',     name: 'Eurobond',              currency: 'EUR', tag: 'tag-eur', symbol: '€' },
+  { id: 'baixo_risco',  name: 'Baixo Risco',           currency: 'USD', tag: 'tag-usd', symbol: '$' },
+  { id: 'alto_risco',   name: 'Alto Risco',            currency: 'USD', tag: 'tag-usd', symbol: '$' },
+];
+
+const MONTHS = ['2025-11','2025-12','2026-01','2026-02','2026-03','2026-04','2026-05'];
+const MONTH_LABELS = ['Nov/25','Dez/25','Jan/26','Fev/26','Mar/26','Abr/26','Mai/26'];
+
+// Seed data from screenshots
+let data = JSON.parse(localStorage.getItem('inv_data') || 'null') || {
+  emergencia: {
+    values: [18101.67, 18101.67, 18101.67, 18101.67, 18101.67, 30000, 30500],
+    returns: [0.8, 0.9, 0.9, 1.1, 1.2, 2.1, 1.8]
+  },
+  tbond_brazil: {
+    values: [270000, 273000, 276000, 279500, 283000, 286500, 290000],
+    returns: [1.1, 1.2, 1.1, 1.3, 1.2, 1.2, 1.2]
+  },
+  tbond_usa: {
+    values: [15000, 15100, 15210, 15350, 15500, 15650, 15800],
+    returns: [0.2, 0.7, 0.7, 0.9, 1.0, 1.0, 1.0]
+  },
+  eurobond: {
+    values: [32800, 32900, 33000, 33100, 33200, 33280, 33349.87],
+    returns: [0.5, 1.8, 1.9, 2.0, 1.8, 1.4, 1.4]
+  },
+  baixo_risco: {
+    values: [24000, 24200, 24350, 24550, 24800, 25100, 25400],
+    returns: [0.9, 1.0, 1.1, 1.4, 2.3, 2.3, 2.2]
+  },
+  alto_risco: {
+    values: [31000, 31300, 31600, 32100, 33000, 34500, 35600],
+    returns: [0.5, 0.6, 0.8, 1.7, 4.2, 4.2, 4.0]
+  }
+};
+
+function saveData() {
+  localStorage.setItem('inv_data', JSON.stringify(data));
+}
+
+// ─── HELPERS ────────────────────────────────────────────
+function fmt(symbol, val) {
+  return symbol + ' ' + val.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtPct(val) {
+  const sign = val >= 0 ? '+' : '';
+  return sign + val.toFixed(2) + '%';
+}
+function totalReturn(returns) {
+  return returns.reduce((acc, r) => acc * (1 + r/100), 1);
+}
+
+// ─── SPARKLINE ──────────────────────────────────────────
+function sparklineSVG(vals, positive) {
+  const w = 300, h = 36;
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const range = max - min || 1;
+  const pts = vals.map((v, i) => {
+    const x = (i / (vals.length - 1)) * w;
+    const y = h - ((v - min) / range) * (h - 6) - 3;
+    return `${x},${y}`;
+  });
+  const color = positive ? '#4caf7d' : '#e05c5c';
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+  </svg>`;
+}
+
+// ─── BUILD FUNDS LIST ────────────────────────────────────
+let activeCard = null;
+
+function buildFunds() {
+  const list = document.getElementById('fundsList');
+  list.innerHTML = '';
+  FUNDS.forEach(f => {
+    const fd = data[f.id];
+    const lastVal = fd.values[fd.values.length - 1];
+    const lastRet = fd.returns[fd.returns.length - 1];
+    const totalRet = (totalReturn(fd.returns) - 1) * 100;
+    const posClass = lastRet >= 0 ? 'pos' : 'neg';
+
+    const card = document.createElement('div');
+    card.className = 'fund-card';
+    card.id = 'card_' + f.id;
+    card.innerHTML = `
+      <div class="fund-card-top">
+        <div class="fund-name">${f.name}</div>
+        <span class="fund-tag ${f.tag}">${f.currency}</span>
+      </div>
+      <div class="fund-value">${fmt(f.symbol, lastVal)}</div>
+      <div class="sparkline">${sparklineSVG(fd.values, lastRet >= 0)}</div>
+      <div class="fund-bottom">
+        <div class="fund-return-label">Retorno no mês</div>
+        <div class="fund-return ${posClass}">${fmtPct(lastRet)}</div>
+      </div>
+      <div class="history-panel" id="hist_${f.id}">
+        <div class="history-header">
+          <div class="history-title">Histórico</div>
+          <button class="add-month-btn" onclick="toggleAddForm('${f.id}', event)">+ Mês</button>
+        </div>
+        <div class="add-form" id="form_${f.id}">
+          <div class="form-row">
+            <input class="form-input" id="fi_month_${f.id}" placeholder="YYYY-MM" style="max-width:110px">
+            <input class="form-input" id="fi_val_${f.id}" placeholder="Valor (${f.symbol})" type="number" step="0.01">
+            <input class="form-input" id="fi_ret_${f.id}" placeholder="% mês" type="number" step="0.01" style="max-width:80px">
+          </div>
+          <div class="form-actions">
+            <button class="btn-cancel" onclick="closeForm('${f.id}')">Cancelar</button>
+            <button class="btn-save" onclick="addEntry('${f.id}')">Salvar</button>
+          </div>
+        </div>
+        <div class="month-rows">
+          ${MONTHS.map((m,i) => `
+            <div class="month-row">
+              <div class="month-label">${MONTH_LABELS[i]}</div>
+              <div class="month-vals">
+                <div class="month-value">${fmt(f.symbol, fd.values[i])}</div>
+                <div class="month-pct ${fd.returns[i]>=0?'pos':'neg'}">${fmtPct(fd.returns[i])}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between">
+          <div style="font-size:11px;color:var(--text-dim)">Retorno total</div>
+          <div class="fund-return ${totalRet>=0?'pos':'neg'}" style="font-size:13px">${fmtPct(totalRet)}</div>
+        </div>
+      </div>
+    `;
+    card.addEventListener('click', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+      toggleCard(f.id);
+    });
+    list.appendChild(card);
+  });
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('card_' + id);
+  if (card.classList.contains('active')) {
+    card.classList.remove('active');
+    activeCard = null;
+  } else {
+    document.querySelectorAll('.fund-card.active').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    activeCard = id;
+  }
+}
+
+function toggleAddForm(id, e) {
+  e.stopPropagation();
+  const form = document.getElementById('form_' + id);
+  form.classList.toggle('open');
+}
+function closeForm(id) {
+  document.getElementById('form_' + id).classList.remove('open');
+}
+function addEntry(id) {
+  const month = document.getElementById('fi_month_' + id).value.trim();
+  const val = parseFloat(document.getElementById('fi_val_' + id).value);
+  const ret = parseFloat(document.getElementById('fi_ret_' + id).value);
+  if (!month || isNaN(val) || isNaN(ret)) { alert('Preencha todos os campos'); return; }
+  data[id].values.push(val);
+  data[id].returns.push(ret);
+  saveData();
+  buildFunds();
+  document.getElementById('card_' + id).classList.add('active');
+}
+
+// ─── REGISTRAR PAGE ──────────────────────────────────────
+function buildRegisterForm() {
+  const container = document.getElementById('regFundsForm');
+  container.innerHTML = FUNDS.map(f => `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+        ${f.name} <span style="font-size:10px;color:var(--text-dim)">${f.currency}</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input class="form-input" id="reg_val_${f.id}" placeholder="Valor (${f.symbol})" type="number" step="0.01" style="flex:2">
+        <input class="form-input" id="reg_ret_${f.id}" placeholder="% mês" type="number" step="0.01" style="flex:1">
+      </div>
+    </div>
+  `).join('');
+}
+
+function saveRegistration() {
+  const month = document.getElementById('regMonth').value;
+  let saved = false;
+  FUNDS.forEach(f => {
+    const val = parseFloat(document.getElementById('reg_val_' + f.id).value);
+    const ret = parseFloat(document.getElementById('reg_ret_' + f.id).value);
+    if (!isNaN(val) && !isNaN(ret)) {
+      data[f.id].values.push(val);
+      data[f.id].returns.push(ret);
+      saved = true;
+    }
+  });
+  if (saved) {
+    saveData();
+    buildFunds();
+    buildSummaryPage();
+    showToast('Mês salvo com sucesso!');
+  } else {
+    alert('Preencha pelo menos um fundo');
+  }
+}
+
+// ─── TOAST ──────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--gold);color:#0d0d0d;font-weight:600;font-size:13px;padding:10px 20px;border-radius:20px;z-index:999;transition:opacity 0.5s';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 500); }, 2000);
+}
+
+// ─── CHART ──────────────────────────────────────────────
+let mainChartInstance = null;
+let currentChartType = 'patrimonio';
+
+function buildSummaryPage() {
+  // Month tabs
+  const tabs = document.getElementById('monthTabs');
+  tabs.innerHTML = MONTH_LABELS.map((m, i) =>
+    `<button class="month-tab ${i===MONTH_LABELS.length-1?'active':''}" onclick="selectMonth(${i}, this)">${m}</button>`
+  ).join('');
+
+  drawMainChart();
+  buildEarnings(MONTH_LABELS.length - 1);
+}
+
+function selectMonth(idx, el) {
+  document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  buildEarnings(idx);
+}
+
+function buildEarnings(idx) {
+  const grid = document.getElementById('earningsGrid');
+  grid.innerHTML = FUNDS.map(f => {
+    const fd = data[f.id];
+    const val = fd.values[idx] ?? fd.values[fd.values.length-1];
+    const ret = fd.returns[idx] ?? fd.returns[fd.returns.length-1];
+    return `
+      <div class="earn-card">
+        <div class="earn-label">${f.name}</div>
+        <div class="earn-value">${fmt(f.symbol, val)}</div>
+        <div class="earn-pct ${ret>=0?'pos':'neg'}">${fmtPct(ret)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function switchChart(type, btn) {
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentChartType = type;
+  drawMainChart();
+}
+
+function drawMainChart() {
+  if (mainChartInstance) { mainChartInstance.destroy(); }
+  const ctx = document.getElementById('mainChart').getContext('2d');
+
+  let datasets;
+  if (currentChartType === 'patrimonio') {
+    // Total BRL
+    const totals = MONTHS.map((_, i) => {
+      return data.emergencia.values[i] + data.tbond_brazil.values[i];
+    });
+    document.getElementById('chartMainTitle').textContent = 'Total — BRL (Emergência + T-Bond BR)';
+    datasets = [{
+      data: totals,
+      borderColor: '#c9954a',
+      backgroundColor: 'rgba(201,149,74,0.07)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#c9954a',
+      pointRadius: 3,
+    }];
+  } else {
+    document.getElementById('chartMainTitle').textContent = 'Rentabilidade Acumulada (%)';
+    datasets = FUNDS.map((f, fi) => {
+      const colors = ['#c9954a','#4caf7d','#6b9fd4','#a0a0a0','#7a9fc4','#d4a44c'];
+      const cumulative = f.id in data ? data[f.id].returns.map((_, i) =>
+        ((totalReturn(data[f.id].returns.slice(0, i+1)) - 1) * 100)
+      ) : [];
+      return {
+        label: f.name,
+        data: cumulative,
+        borderColor: colors[fi],
+        backgroundColor: 'transparent',
+        tension: 0.4,
+        pointRadius: 2,
+        borderWidth: 1.5,
+      };
+    });
+  }
+
+  mainChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: { labels: MONTH_LABELS, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: currentChartType === 'rentabilidade', labels: { color: '#7a746a', font: { size: 10 }, boxWidth: 12 } },
+        tooltip: {
+          backgroundColor: '#1e1e1e', borderColor: '#2a2a2a', borderWidth: 1,
+          titleColor: '#c9954a', bodyColor: '#f0ece4', padding: 10,
+        }
+      },
+      scales: {
+        x: { grid: { color: '#1e1e1e' }, ticks: { color: '#4a4540', font: { size: 10 } } },
+        y: { grid: { color: '#1e1e1e' }, ticks: { color: '#4a4540', font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────
+function goPage(name, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  navEl.classList.add('active');
+  window.scrollTo(0, 0);
+  if (name === 'resumo') buildSummaryPage();
+  if (name === 'registrar') buildRegisterForm();
+}
+
+// ─── INIT ────────────────────────────────────────────────
+buildFunds();
+</script>
+</body>
+</html>
